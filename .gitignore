@@ -1,3 +1,8 @@
+# Dependencies & build output
+node_modules/
+dist/
+coverage/
+
 # OS files
 .DS_Store
 Thumbs.db
