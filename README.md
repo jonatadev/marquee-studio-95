@@ -1,14 +1,15 @@
 # 🖥️ Marquee Studio 95
 
 [![GitHub Pages](https://img.shields.io/badge/demo-GitHub%20Pages-008080?style=flat-square&logo=github)](https://jonatadev.github.io/marquee-studio-95/)
-[![Zero Dependencies](https://img.shields.io/badge/dependencies-zero%20(Vanilla%20Web)-000080?style=flat-square)](./script.js)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&logo=typescript&logoColor=white)](./tsconfig.json)
+[![Zero Runtime Deps](https://img.shields.io/badge/runtime%20deps-zero-000080?style=flat-square)](./package.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](./LICENSE)
 
 O **Marquee Studio 95** é uma aplicação web interativa que recria a experiência nostálgica dos **Protetores de Tela de Letreiro (Marquee) do Windows 95** combinada com um painel moderno de **Matriz de LED Pontilhada** (inspirado no *ledscroller.com*).
 
 🔗 **Demo ao Vivo:** [https://jonatadev.github.io/marquee-studio-95/](https://jonatadev.github.io/marquee-studio-95/)
 
-![Preview do Marquee Studio 95](./assets/banner.jpg)
+![Preview do Marquee Studio 95](./public/assets/banner.jpg)
 
 O projeto permite digitar o nome de uma empresa, avisos ou frases personalizadas e exibi-las em tempo real em um monitor CRT virtual ou em **Modo Protetor de Tela (Tela Cheia)**, além de exportar imagens PNG e compartilhar links com toda a configuração embutida na URL.
 
@@ -28,19 +29,17 @@ O projeto permite digitar o nome de uma empresa, avisos ou frases personalizadas
 
 ---
 
-## 🛠️ Tecnologias e APIs Nativas Utilizadas
+## 🛠️ Arquitetura e Tecnologias
 
-O projeto foi construído com arquitetura **Zero-Dependency (Vanilla Web)** — não utiliza bibliotecas externas nem requer `npm install` ou etapa de build:
+Construído com **TypeScript estrito** (`strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`), **Vite** para build otimizado e **Vitest** para testes unitários — mantendo **zero dependências de runtime** no bundle entregue ao navegador:
 
-| Tecnologia / API Nativa | Papel no Projeto |
+| Camada / API | Papel no Projeto |
 | :--- | :--- |
-| **HTML5 Semântico** ([index.html](./index.html)) | Estrutura da área de trabalho do Windows 95, janela de propriedades, barra de tarefas, menu Iniciar, modal Sobre, monitor CRT e controles. |
-| **CSS3 Avançado** ([style.css](./style.css)) | Recriação fiel do sistema de design do Windows 95 (bordas chanfradas 3D, barras de título em gradiente `#000080` → `#1084d0`) e efeito de **Scanlines CRT**. |
-| **HTML5 Canvas 2D API** ([script.js](./script.js)) | Motor gráfico principal (`<canvas>`) com *Double Buffering* (`offCanvas` + canvas visível) para amostrar texto em matriz de LED em tempo real e exportar PNG. |
-| **`requestAnimationFrame` + Delta Time (`dt`)** | Loop de renderização sincronizado com a taxa de atualização do monitor (60/120/144Hz), mantendo velocidade constante em qualquer tela. |
-| **Fullscreen API** | Expande a tela do monitor CRT (`requestFullscreen()`) como protetor de tela real, com fallback automático para *pseudo-fullscreen*. |
-| **Web Audio API** | Síntese procedural de cliques e bipes retrô diretamente no navegador, sem dependências ou arquivos de áudio. |
-| **`URLSearchParams`, `localStorage` & Clipboard API** | Persistência local automática e geração de URLs compartilháveis copiadas para a área de transferência. |
+| **TypeScript Estrito** ([tsconfig.json](./tsconfig.json)) | Contratos de domínio (`DisplayMode`, `DotShape`, `MarqueeState`), utilitários puros e consultas DOM tipadas. |
+| **HTML5 Canvas 2D API** ([src/renderers/](./src/renderers)) | Motores gráficos isolados (`ledMatrix.ts`, `win95Classic.ts`, `starfield.ts`) com *Double Buffering* e Delta Time (`dt`). |
+| **Estado & Persistência** ([src/state/](./src/state)) | Store centralizado, `localStorage` e parser/serializador validado de `URLSearchParams`. |
+| **Serviços Nativos** ([src/services/](./src/services)) | Web Audio API (`audio.ts`), Fullscreen API (`fullscreen.ts`) e exportação PNG (`exportPng.ts`). |
+| **UI Windows 95** ([src/ui/](./src/ui) & [src/styles/main.css](./src/styles/main.css)) | Gerenciamento da janela Win95, controles de formulário, relógio da bandeja e scanlines CRT. |
 
 ---
 
@@ -49,28 +48,65 @@ O projeto foi construído com arquitetura **Zero-Dependency (Vanilla Web)** — 
 ```text
 marquee-studio-95/
 ├── .github/workflows/
-│   └── pages.yml   # Deploy automático no GitHub Pages
-├── assets/
-│   └── banner.jpg  # Banner de pré-visualização da interface
-├── index.html      # Interface Windows 95, monitor CRT, modal Sobre e controles
-├── style.css       # Tema visual Win95, scanlines CRT e responsividade
-├── script.js       # Motor Canvas 2D, Web Audio API, localStorage e URL Share
-├── LICENSE         # Licença MIT
-└── README.md       # Documentação do projeto
+│   └── pages.yml         # CI/CD: typecheck, testes, build Vite e deploy no GitHub Pages
+├── public/assets/
+│   └── banner.jpg        # Banner de pré-visualização e Open Graph
+├── src/
+│   ├── main.ts           # Entrypoint, loop principal (rAF) e coordenação
+│   ├── types/
+│   │   └── marquee.ts    # Tipos de domínio e contratos de estado
+│   ├── state/
+│   │   ├── store.ts      # Estado padrão e helpers
+│   │   ├── storage.ts    # Persistência em localStorage
+│   │   └── urlParams.ts  # Serialização e validação de URLSearchParams
+│   ├── renderers/
+│   │   ├── ledMatrix.ts  # Motor Matriz de LED (offscreen canvas)
+│   │   ├── win95Classic.ts # Motor Clássico Win95 e Texto 3D Wave
+│   │   └── starfield.ts  # Campo de estrelas 3D em perspectiva
+│   ├── services/
+│   │   ├── audio.ts      # Sintetizador retrô (Web Audio API)
+│   │   ├── fullscreen.ts # Fullscreen API + fallback pseudo-fullscreen
+│   │   └── exportPng.ts  # Exportação de snapshot PNG
+│   ├── ui/
+│   │   ├── controls.ts   # Controles de formulário e atalhos de teclado
+│   │   ├── windowManager.ts # Janela Win95, taskbar, menu Iniciar e modal Sobre
+│   │   └── clock.ts      # Relógio da bandeja do sistema
+│   ├── utils/
+│   │   ├── color.ts      # Funções puras de cor e validação hex
+│   │   └── dom.ts        # Helpers tipados de DOM
+│   └── styles/
+│       └── main.css      # Tema visual Win95, scanlines CRT e responsividade
+├── tests/
+│   ├── color.test.ts     # Testes unitários de utilitários de cor
+│   └── urlParams.test.ts # Testes unitários de serialização/validação de URL
+├── index.html            # Shell HTML5 semântico e metadados SEO/OG
+├── package.json          # Scripts dev/build/typecheck/test
+├── tsconfig.json         # Configuração TypeScript estrita
+├── vite.config.ts        # Configuração Vite (base GitHub Pages)
+├── LICENSE               # Licença MIT
+└── README.md             # Documentação do projeto
 ```
 
 ---
 
 ## 🚀 Como Executar Localmente
 
-1. **Abertura Direta:**
-   Dê um duplo clique no arquivo `index.html` para abrir em qualquer navegador moderno.
+Pré-requisito: **Node.js 20+**.
 
-2. **Via Servidor Local (Opcional):**
-   ```bash
-   python -m http.server 8080
-   ```
-   Acesse `http://localhost:8080` no navegador.
+```bash
+# 1. Instalar dependências de desenvolvimento (TypeScript, Vite e Vitest)
+npm install
+
+# 2. Rodar em modo desenvolvimento com HMR
+npm run dev
+
+# 3. Validar tipagem estrita e executar testes unitários
+npm run typecheck
+npm test
+
+# 4. Gerar build de produção (dist/)
+npm run build
+```
 
 ---
 
