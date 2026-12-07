@@ -141,6 +141,10 @@ body, html {
   margin-top: 0;
 }
 
+.win95-window.minimized {
+  display: none;
+}
+
 /* Title Bar */
 .title-bar {
   background: var(--win-title-active);
@@ -734,16 +738,34 @@ body, html {
 .taskbar-task {
   height: 22px;
   padding: 0 10px;
-  background: #d8d8d8;
+  background: var(--win-bg);
   border: 2px solid;
-  border-color: var(--win-border-darker) var(--win-border-light) var(--win-border-light) var(--win-border-darker);
+  border-color: var(--win-border-light) var(--win-border-darker) var(--win-border-darker) var(--win-border-light);
   font-family: var(--font-system);
   font-size: 11px;
-  font-weight: bold;
   display: flex;
   align-items: center;
   gap: 5px;
   cursor: pointer;
+}
+
+.taskbar-task.active {
+  background: #d8d8d8;
+  border-color: var(--win-border-darker) var(--win-border-light) var(--win-border-light) var(--win-border-darker);
+  font-weight: bold;
+}
+
+.tray-sound-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1;
+  padding: 0 2px;
+}
+
+.tray-sound-btn:focus-visible {
+  outline: 1px dotted #000;
 }
 
 .taskbar-tray {
@@ -816,6 +838,107 @@ body, html {
   border-top: 1px solid var(--win-border-dark);
   border-bottom: 1px solid var(--win-border-light);
   margin: 3px 0;
+}
+
+/* About Dialog Modal */
+.win95-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 2000;
+}
+
+.win95-modal {
+  width: 100%;
+  max-width: 400px;
+  background: var(--win-bg);
+  border: 2px solid;
+  border-color: var(--win-border-light) var(--win-border-darker) var(--win-border-darker) var(--win-border-light);
+  box-shadow:
+    inset 1px 1px 0 var(--win-bg-light),
+    inset -1px -1px 0 var(--win-border-dark),
+    4px 4px 14px rgba(0, 0, 0, 0.55);
+}
+
+.modal-body {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.about-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.about-badge {
+  width: 46px;
+  height: 38px;
+  background: #0a0200;
+  color: #ff2a00;
+  border: 2px inset #808080;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 11px;
+  text-shadow: 0 0 6px #ff2a00;
+  flex-shrink: 0;
+}
+
+.about-header h3 {
+  font-size: 14px;
+  color: #000080;
+}
+
+.about-version {
+  font-size: 11px;
+  color: #333;
+}
+
+.about-desc {
+  line-height: 1.45;
+  color: #111;
+}
+
+.shortcuts-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 11px;
+}
+
+.shortcuts-list kbd {
+  background: #efefef;
+  border: 1px solid;
+  border-color: #fff #666 #666 #fff;
+  padding: 1px 5px;
+  font-family: var(--font-system);
+  font-weight: bold;
+  font-size: 10px;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.modal-ok-btn {
+  flex: 0 0 auto;
+  min-width: 78px;
+}
+
+.about-link {
+  text-decoration: none;
 }
 
 /* Responsive adjustments */

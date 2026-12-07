@@ -90,6 +90,9 @@
             <button class="win-button" id="btn-copy-link">
               <span class="btn-icon">🔗</span> Copiar Link com Frase
             </button>
+            <button class="win-button" id="btn-export-png" title="Baixar imagem PNG do letreiro atual">
+              <span class="btn-icon">📸</span> Baixar PNG
+            </button>
           </div>
         </section>
 
@@ -306,7 +309,7 @@
         <span>🖥️</span> Propriedades de Protetor de Tela
       </button>
       <div class="taskbar-tray">
-        <span class="tray-icon" title="Som / Efeitos">🔊</span>
+        <button type="button" class="tray-sound-btn" id="btn-sound" aria-label="Alternar efeitos sonoros" title="Efeitos sonoros: Ligado">🔊</button>
         <span class="tray-clock" id="tray-clock">23:47</span>
       </div>
     </footer>
@@ -322,6 +325,45 @@
         <button class="start-item" id="start-w95">💿 Mudar para Modo Clássico Win95</button>
         <hr class="win-hr">
         <button class="start-item" id="start-reset">🔄 Restaurar Configurações Padrão</button>
+      </div>
+    </div>
+
+    <!-- About Dialog Modal -->
+    <div class="win95-modal-backdrop hidden" id="about-modal" role="dialog" aria-modal="true" aria-labelledby="about-modal-title">
+      <div class="win95-modal">
+        <header class="title-bar">
+          <div class="title-bar-left">
+            <span class="app-icon">🖥️</span>
+            <span class="title-bar-text" id="about-modal-title">Sobre o Marquee Studio 95</span>
+          </div>
+          <div class="title-bar-controls">
+            <button type="button" class="win-btn" id="btn-close-about" aria-label="Fechar">✕</button>
+          </div>
+        </header>
+        <div class="modal-body">
+          <div class="about-header">
+            <div class="about-badge">LED 95</div>
+            <div>
+              <h3>Marquee Studio 95</h3>
+              <p class="about-version">Versão 1.1 • Zero-Dependency Vanilla Web</p>
+            </div>
+          </div>
+          <p class="about-desc">
+            Recriação nostálgica dos protetores de tela de letreiro do Windows 95 combinada com um painel de Matriz de LED em Canvas 2D.
+          </p>
+          <fieldset class="win-fieldset">
+            <legend>Atalhos de Teclado</legend>
+            <ul class="shortcuts-list">
+              <li><kbd>F11</kbd> ou <b>Duplo clique na tela</b> — Tela Cheia</li>
+              <li><kbd>Espaço</kbd> — Pausar / Continuar animação</li>
+              <li><kbd>ESC</kbd> — Sair da Tela Cheia / Fechar diálogo</li>
+            </ul>
+          </fieldset>
+          <div class="modal-footer">
+            <a class="win-button about-link" href="https://github.com/jonatadev/marquee-studio-95" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <button type="button" class="win-button primary-btn modal-ok-btn" id="btn-ok-about">OK</button>
+          </div>
+        </div>
       </div>
     </div>
 

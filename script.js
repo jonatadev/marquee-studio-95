@@ -49,6 +49,13 @@
   const pauseText = document.getElementById('pause-text');
   const powerLed = document.getElementById('power-led');
   const btnCopyLink = document.getElementById('btn-copy-link');
+  const btnExportPng = document.getElementById('btn-export-png');
+  const btnMinimize = document.getElementById('btn-minimize');
+  const taskbarAppBtn = document.getElementById('taskbar-app-btn');
+  const btnSound = document.getElementById('btn-sound');
+  const aboutModal = document.getElementById('about-modal');
+  const btnCloseAbout = document.getElementById('btn-close-about');
+  const btnOkAbout = document.getElementById('btn-ok-about');
 
   const statusMessage = document.getElementById('status-message');
   const statusMode = document.getElementById('status-mode');
@@ -60,6 +67,8 @@
   const offCtx = offCanvas.getContext('2d', { willReadFrequently: true });
 
   // --- Application State ---
+  const STORAGE_KEY = 'marqueeStudio95.state';
+
   const defaultState = {
     text: 'MICROSOFT WINDOWS 95 • SUA EMPRESA AQUI ★ BEM-VINDO AO FUTURO!',
     mode: 'led', // 'led' | 'win95' | '3d-pipes'
@@ -77,10 +86,12 @@
     rainbow: false,
     fgColor: '#ff2a00',
     bgColor: '#080200',
-    paused: false
+    paused: false,
+    soundEnabled: true
   };
 
   let state = { ...defaultState };
+  let audioCtx = null;
 
   // Animation runtime variables
   let scrollX = 0;
@@ -102,6 +113,7 @@
 
   // --- Initialization ---
   function init() {
+    loadFromStorage();
     loadFromUrlParams();
     syncControlsWithState();
     resizeCanvas();
@@ -110,6 +122,43 @@
     updateClock();
     setInterval(updateClock, 15000);
     requestAnimationFrame(renderLoop);
+  }
+
+  // --- Retro Sound Effects (Web Audio API) ---
+  function playRetroSound(type) {
+    if (!state.soundEnabled) return;
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'chime') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(783.99, now + 0.06);
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.start(now);
+        osc.stop(now + 0.17);
+      } else {
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(620, now);
+        osc.frequency.exponentialRampToValueAtTime(300, now + 0.025);
+        gain.gain.setValueAtTime(0.025, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
+        osc.start(now);
+        osc.stop(now + 0.03);
+      }
+    } catch (_) {
+      // Ignore audio errors when blocked by browser autoplay policy
+    }
   }
 
   function resizeCanvas() {
@@ -536,6 +585,12 @@
     hexBg.textContent = state.bgColor.toUpperCase();
 
     scanlinesEl.classList.toggle('off', !state.scanlines);
+    updateSoundButton();
+  }
+
+  function updateSoundButton() {
+    btnSound.textContent = state.soundEnabled ? '🔊' : '🔇';
+    btnSound.title = state.soundEnabled ? 'Efeitos sonoros: Ligado' : 'Efeitos sonoros: Desligado';
   }
 
   function updateModeSubpanels() {
@@ -564,23 +619,28 @@
     inputText.addEventListener('input', () => {
       state.text = inputText.value;
       measureCurrentText();
+      saveToStorage();
       setStatus('Texto atualizado em tempo real.');
     });
 
     btnClearText.addEventListener('click', () => {
+      playRetroSound('click');
       state.text = '';
       inputText.value = '';
       inputText.focus();
       measureCurrentText();
+      saveToStorage();
       setStatus('Campo de texto limpo.');
     });
 
     // Preset Phrase Chips
     document.querySelectorAll('.chip-btn').forEach(btn => {
       btn.addEventListener('click', () => {
+        playRetroSound('click');
         state.text = btn.getAttribute('data-text');
         inputText.value = state.text;
         resetScrollPosition();
+        saveToStorage();
         setStatus(`Exemplo carregado: "${state.text}"`);
       });
     });
@@ -589,9 +649,11 @@
     modeRadios.forEach(radio => {
       radio.addEventListener('change', () => {
         if (radio.checked) {
+          playRetroSound('click');
           state.mode = radio.value;
           updateModeSubpanels();
           resetScrollPosition();
+          saveToStorage();
           setStatus(`Modo alterado para ${statusMode.textContent}.`);
         }
       });
@@ -599,50 +661,63 @@
 
     // LED Controls
     selectDotShape.addEventListener('change', () => {
+      playRetroSound('click');
       state.dotShape = selectDotShape.value;
+      saveToStorage();
     });
 
     rangeDotPitch.addEventListener('input', () => {
       state.dotPitch = parseInt(rangeDotPitch.value, 10);
       valDotPitch.textContent = `${state.dotPitch}px`;
       measureCurrentText();
+      saveToStorage();
     });
 
     // Win95 Font & Position Controls
     selectFont.addEventListener('change', () => {
+      playRetroSound('click');
       state.fontFamily = selectFont.value;
       measureCurrentText();
+      saveToStorage();
     });
 
     selectPosY.addEventListener('change', () => {
+      playRetroSound('click');
       state.posYMode = selectPosY.value;
+      saveToStorage();
     });
 
     // Speed, Size & Direction
     rangeSpeed.addEventListener('input', () => {
       state.speed = parseFloat(rangeSpeed.value);
       valSpeed.textContent = `${state.speed.toFixed(1)}x`;
+      saveToStorage();
     });
 
     rangeSize.addEventListener('input', () => {
       state.sizePercent = parseInt(rangeSize.value, 10);
       valSize.textContent = `${state.sizePercent}%`;
       measureCurrentText();
+      saveToStorage();
     });
 
     selectDirection.addEventListener('change', () => {
+      playRetroSound('click');
       state.direction = selectDirection.value;
       resetScrollPosition();
+      saveToStorage();
     });
 
     // Checkboxes
-    chkGlow.addEventListener('change', () => { state.glow = chkGlow.checked; });
-    chkBlink.addEventListener('change', () => { state.blink = chkBlink.checked; });
-    chkMirror.addEventListener('change', () => { state.mirror = chkMirror.checked; });
-    chkRainbow.addEventListener('change', () => { state.rainbow = chkRainbow.checked; });
+    chkGlow.addEventListener('change', () => { playRetroSound('click'); state.glow = chkGlow.checked; saveToStorage(); });
+    chkBlink.addEventListener('change', () => { playRetroSound('click'); state.blink = chkBlink.checked; saveToStorage(); });
+    chkMirror.addEventListener('change', () => { playRetroSound('click'); state.mirror = chkMirror.checked; saveToStorage(); });
+    chkRainbow.addEventListener('change', () => { playRetroSound('click'); state.rainbow = chkRainbow.checked; saveToStorage(); });
     chkScanlines.addEventListener('change', () => {
+      playRetroSound('click');
       state.scanlines = chkScanlines.checked;
       scanlinesEl.classList.toggle('off', !state.scanlines);
+      saveToStorage();
     });
 
     // Colors
@@ -651,20 +726,24 @@
       hexText.textContent = state.fgColor.toUpperCase();
       state.rainbow = false;
       chkRainbow.checked = false;
+      saveToStorage();
     });
 
     colorBg.addEventListener('input', () => {
       state.bgColor = colorBg.value;
       hexBg.textContent = state.bgColor.toUpperCase();
+      saveToStorage();
     });
 
     // Theme Swatches
     document.querySelectorAll('.theme-btn').forEach(btn => {
       btn.addEventListener('click', () => {
+        playRetroSound('click');
         state.fgColor = btn.getAttribute('data-fg');
         state.bgColor = btn.getAttribute('data-bg');
         state.rainbow = btn.getAttribute('data-rainbow') === 'true';
         syncControlsWithState();
+        saveToStorage();
         setStatus('Tema de cores aplicado.');
       });
     });
@@ -680,29 +759,57 @@
       exitFullscreen();
     });
 
-    // Keyboard shortcuts (ESC to exit pseudo-fullscreen, F11 fullscreen, Space to pause when not typing)
+    // Keyboard shortcuts (ESC to exit pseudo-fullscreen/modal, F11 fullscreen, Space to pause when not typing)
     document.addEventListener('keydown', (e) => {
       const tag = document.activeElement ? document.activeElement.tagName : '';
       const isInteractive = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON';
 
-      if (e.key === 'Escape' && screenContainer.classList.contains('pseudo-fullscreen')) {
-        exitFullscreen();
+      if (e.key === 'Escape') {
+        if (!aboutModal.classList.contains('hidden')) {
+          closeAboutModal();
+          return;
+        }
+        if (screenContainer.classList.contains('pseudo-fullscreen')) {
+          exitFullscreen();
+        }
       } else if (e.key === 'F11') {
         e.preventDefault();
         toggleFullscreen();
-      } else if (e.code === 'Space' && !isInteractive) {
+      } else if (e.code === 'Space' && !isInteractive && aboutModal.classList.contains('hidden')) {
         e.preventDefault();
         togglePause();
       }
     });
 
-    // Share Link
+    // Share Link & Export PNG
     btnCopyLink.addEventListener('click', copyShareableUrl);
+    btnExportPng.addEventListener('click', exportCanvasPng);
     document.getElementById('menu-share').addEventListener('click', copyShareableUrl);
     document.getElementById('menu-fullscreen').addEventListener('click', enterFullscreen);
 
+    // Sound Toggle
+    btnSound.addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      updateSoundButton();
+      saveToStorage();
+      if (state.soundEnabled) playRetroSound('chime');
+      setStatus(state.soundEnabled ? 'Efeitos sonoros ativados.' : 'Efeitos sonoros desativados.');
+    });
+
     // Menu & Window Buttons
+    btnMinimize.addEventListener('click', () => {
+      playRetroSound('click');
+      setWindowMinimized(true);
+    });
+
+    taskbarAppBtn.addEventListener('click', () => {
+      playRetroSound('click');
+      const isMinimized = mainWindow.classList.contains('minimized');
+      setWindowMinimized(!isMinimized);
+    });
+
     document.getElementById('btn-maximize').addEventListener('click', () => {
+      playRetroSound('click');
       mainWindow.classList.toggle('maximized');
       setTimeout(resizeCanvas, 160);
     });
@@ -715,12 +822,16 @@
 
     // Desktop & Start Menu interactions
     document.getElementById('icon-fullscreen').addEventListener('click', enterFullscreen);
-    document.getElementById('icon-app').addEventListener('click', () => inputText.focus());
+    document.getElementById('icon-app').addEventListener('click', () => {
+      setWindowMinimized(false);
+      inputText.focus();
+    });
 
     const btnStart = document.getElementById('btn-start');
     const startMenu = document.getElementById('start-menu');
     btnStart.addEventListener('click', (e) => {
       e.stopPropagation();
+      playRetroSound('click');
       startMenu.classList.toggle('hidden');
       btnStart.classList.toggle('active');
     });
@@ -732,19 +843,24 @@
       enterFullscreen();
     });
     document.getElementById('start-led').addEventListener('click', () => {
+      playRetroSound('click');
       state.mode = 'led';
       syncControlsWithState();
       resetScrollPosition();
+      saveToStorage();
       closeStartMenu();
     });
     document.getElementById('start-w95').addEventListener('click', () => {
+      playRetroSound('click');
       state.mode = 'win95';
       syncControlsWithState();
       resetScrollPosition();
+      saveToStorage();
       closeStartMenu();
     });
 
     document.getElementById('menu-presets').addEventListener('click', () => {
+      playRetroSound('click');
       const samples = [
         'BEM-VINDO À NOSSA EMPRESA • QUALIDADE E TECNOLOGIA ★',
         'WINDOWS 95 MARQUEE • PROTETOR DE TELA CLÁSSICO',
@@ -754,11 +870,15 @@
       state.text = samples[Math.floor(Math.random() * samples.length)];
       inputText.value = state.text;
       resetScrollPosition();
+      saveToStorage();
       setStatus('Preset aleatório carregado!');
     });
 
-    document.getElementById('menu-about').addEventListener('click', () => {
-      setStatus('Marquee Studio 95 v1.0 — Inspirado no Windows 95 e LED Scroller.');
+    document.getElementById('menu-about').addEventListener('click', openAboutModal);
+    btnCloseAbout.addEventListener('click', closeAboutModal);
+    btnOkAbout.addEventListener('click', closeAboutModal);
+    aboutModal.addEventListener('click', (e) => {
+      if (e.target === aboutModal) closeAboutModal();
     });
   }
 
@@ -767,7 +887,36 @@
     document.getElementById('btn-start').classList.remove('active');
   }
 
+  function setWindowMinimized(minimized) {
+    mainWindow.classList.toggle('minimized', minimized);
+    taskbarAppBtn.classList.toggle('active', !minimized);
+    if (!minimized) {
+      setTimeout(resizeCanvas, 30);
+    }
+  }
+
+  function openAboutModal() {
+    playRetroSound('click');
+    aboutModal.classList.remove('hidden');
+    btnOkAbout.focus();
+  }
+
+  function closeAboutModal() {
+    playRetroSound('click');
+    aboutModal.classList.add('hidden');
+  }
+
+  function exportCanvasPng() {
+    playRetroSound('chime');
+    const link = document.createElement('a');
+    link.download = 'marquee-studio-95.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    setStatus('📸 Imagem PNG exportada com sucesso!');
+  }
+
   function togglePause() {
+    playRetroSound('click');
     state.paused = !state.paused;
     pauseIcon.textContent = state.paused ? '▶' : '⏸';
     pauseText.textContent = state.paused ? 'Continuar' : 'Pausar';
@@ -776,6 +925,8 @@
   }
 
   function enterFullscreen() {
+    playRetroSound('chime');
+    setWindowMinimized(false);
     if (screenContainer.requestFullscreen) {
       screenContainer.requestFullscreen().catch(() => {
         screenContainer.classList.add('pseudo-fullscreen');
@@ -805,10 +956,36 @@
   }
 
   function resetToDefaults() {
+    playRetroSound('chime');
     state = { ...defaultState };
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (_) {}
     syncControlsWithState();
     resetScrollPosition();
     setStatus('Configurações originais restauradas.');
+  }
+
+  function saveToStorage() {
+    try {
+      const { paused, ...persistable } = state;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(persistable));
+    } catch (_) {
+      // Ignore storage quota or private mode errors
+    }
+  }
+
+  function loadFromStorage() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (saved && typeof saved === 'object') {
+        state = { ...defaultState, ...saved, paused: false };
+      }
+    } catch (_) {
+      // Ignore malformed storage data
+    }
   }
 
   function setStatus(msg) {
@@ -824,6 +1001,7 @@
 
   // --- URL State Sharing ---
   function copyShareableUrl() {
+    playRetroSound('chime');
     const params = new URLSearchParams();
     params.set('t', state.text);
     params.set('m', state.mode);
@@ -833,6 +1011,14 @@
     params.set('sz', state.sizePercent);
     params.set('dir', state.direction);
     if (state.rainbow) params.set('rb', '1');
+    if (state.dotShape !== defaultState.dotShape) params.set('sh', state.dotShape);
+    if (state.dotPitch !== defaultState.dotPitch) params.set('pt', state.dotPitch);
+    if (state.fontFamily !== defaultState.fontFamily) params.set('fn', state.fontFamily);
+    if (state.posYMode !== defaultState.posYMode) params.set('py', state.posYMode);
+    if (!state.glow) params.set('gl', '0');
+    if (state.blink) params.set('bl', '1');
+    if (!state.scanlines) params.set('sc', '0');
+    if (state.mirror) params.set('mr', '1');
 
     const shareUrl = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
     navigator.clipboard.writeText(shareUrl).then(() => {
@@ -851,6 +1037,8 @@
     const params = new URLSearchParams(window.location.search);
     const validModes = ['led', 'win95', '3d-pipes'];
     const validDirs = ['left', 'right', 'bounce-x', 'static'];
+    const validShapes = ['circle', 'square', 'diamond'];
+    const validPosY = ['center', 'bounce', 'wave'];
 
     if (params.has('t')) state.text = params.get('t').slice(0, 300);
     if (params.has('m') && validModes.includes(params.get('m'))) {
@@ -878,6 +1066,23 @@
       state.direction = params.get('dir');
     }
     if (params.has('rb')) state.rainbow = params.get('rb') === '1';
+    if (params.has('sh') && validShapes.includes(params.get('sh'))) {
+      state.dotShape = params.get('sh');
+    }
+    if (params.has('pt')) {
+      const pt = parseInt(params.get('pt'), 10);
+      if (Number.isFinite(pt)) {
+        state.dotPitch = Math.min(14, Math.max(4, pt));
+      }
+    }
+    if (params.has('fn')) state.fontFamily = params.get('fn');
+    if (params.has('py') && validPosY.includes(params.get('py'))) {
+      state.posYMode = params.get('py');
+    }
+    if (params.has('gl')) state.glow = params.get('gl') !== '0';
+    if (params.has('bl')) state.blink = params.get('bl') === '1';
+    if (params.has('sc')) state.scanlines = params.get('sc') !== '0';
+    if (params.has('mr')) state.mirror = params.get('mr') === '1';
   }
 
   // Start app
