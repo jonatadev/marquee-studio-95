@@ -680,13 +680,19 @@
       exitFullscreen();
     });
 
-    // Keyboard shortcuts (ESC to exit pseudo-fullscreen, Space to pause when not typing)
+    // Keyboard shortcuts (ESC to exit pseudo-fullscreen, F11 fullscreen, Space to pause when not typing)
     document.addEventListener('keydown', (e) => {
+      const tag = document.activeElement ? document.activeElement.tagName : '';
+      const isInteractive = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON';
+
       if (e.key === 'Escape' && screenContainer.classList.contains('pseudo-fullscreen')) {
         exitFullscreen();
       } else if (e.key === 'F11') {
         e.preventDefault();
         toggleFullscreen();
+      } else if (e.code === 'Space' && !isInteractive) {
+        e.preventDefault();
+        togglePause();
       }
     });
 
@@ -837,15 +843,40 @@
     });
   }
 
+  function isValidHexColor(val) {
+    return typeof val === 'string' && /^#[0-9a-fA-F]{6}$/.test(val);
+  }
+
   function loadFromUrlParams() {
     const params = new URLSearchParams(window.location.search);
-    if (params.has('t')) state.text = params.get('t');
-    if (params.has('m')) state.mode = params.get('m');
-    if (params.has('fg')) state.fgColor = params.get('fg');
-    if (params.has('bg')) state.bgColor = params.get('bg');
-    if (params.has('sp')) state.speed = parseFloat(params.get('sp')) || 4;
-    if (params.has('sz')) state.sizePercent = parseInt(params.get('sz'), 10) || 65;
-    if (params.has('dir')) state.direction = params.get('dir');
+    const validModes = ['led', 'win95', '3d-pipes'];
+    const validDirs = ['left', 'right', 'bounce-x', 'static'];
+
+    if (params.has('t')) state.text = params.get('t').slice(0, 300);
+    if (params.has('m') && validModes.includes(params.get('m'))) {
+      state.mode = params.get('m');
+    }
+    if (params.has('fg') && isValidHexColor(params.get('fg'))) {
+      state.fgColor = params.get('fg');
+    }
+    if (params.has('bg') && isValidHexColor(params.get('bg'))) {
+      state.bgColor = params.get('bg');
+    }
+    if (params.has('sp')) {
+      const sp = parseFloat(params.get('sp'));
+      if (Number.isFinite(sp)) {
+        state.speed = Math.min(15, Math.max(0, sp));
+      }
+    }
+    if (params.has('sz')) {
+      const sz = parseInt(params.get('sz'), 10);
+      if (Number.isFinite(sz)) {
+        state.sizePercent = Math.min(95, Math.max(30, sz));
+      }
+    }
+    if (params.has('dir') && validDirs.includes(params.get('dir'))) {
+      state.direction = params.get('dir');
+    }
     if (params.has('rb')) state.rainbow = params.get('rb') === '1';
   }
 
