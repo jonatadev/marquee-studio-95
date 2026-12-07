@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Marquee Studio 95 - LED & Screensaver</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Desktop / Taskbar Icon Hints -->
+  <div class="desktop">
+    
+    <!-- Desktop Icons -->
+    <div class="desktop-icons">
+      <div class="desktop-icon" id="icon-app" title="Duplo clique para focar">
+        <div class="icon-art icon-monitor">
+          <div class="monitor-screen">LED</div>
+        </div>
+        <span>Marquee 95</span>
+      </div>
+      <div class="desktop-icon" id="icon-fullscreen" title="Testar em Tela Cheia">
+        <div class="icon-art icon-ss">
+          <div class="ss-stars">★</div>
+        </div>
+        <span>Protetor de Tela</span>
+      </div>
+    </div>
+
+    <!-- Main Windows 95 Window -->
+    <main class="win95-window" id="main-window">
+      <!-- Title Bar -->
+      <header class="title-bar" id="title-bar">
+        <div class="title-bar-left">
+          <span class="app-icon">🖥️</span>
+          <span class="title-bar-text">Propriedades de Protetor de Tela - Marquee & LED Scroller</span>
+        </div>
+        <div class="title-bar-controls">
+          <button class="win-btn" id="btn-minimize" aria-label="Minimizar" title="Minimizar">_</button>
+          <button class="win-btn" id="btn-maximize" aria-label="Maximizar" title="Maximizar">□</button>
+          <button class="win-btn win-btn-close" id="btn-reset" aria-label="Restaurar Padrão" title="Restaurar Padrão">✕</button>
+        </div>
+      </header>
+
+      <!-- Menu Bar -->
+      <nav class="menu-bar">
+        <div class="menu-item" id="menu-presets"><u>P</u>resets Rápidos</div>
+        <div class="menu-item" id="menu-share"><u>C</u>ompartilhar Link</div>
+        <div class="menu-item" id="menu-fullscreen"><u>T</u>ela Cheia (F11)</div>
+        <div class="menu-item" id="menu-about"><u>S</u>obre</div>
+      </nav>
+
+      <!-- Window Body -->
+      <div class="window-body">
+        
+        <!-- Top Preview Monitor Section -->
+        <section class="preview-section">
+          <div class="crt-monitor-wrapper" id="crt-wrapper">
+            <div class="crt-bezel">
+              <div class="crt-brand">SONY TRINITRON MULTISCAN 95</div>
+              <div class="crt-screen-frame" id="screen-container">
+                <canvas id="marquee-canvas"></canvas>
+                <div class="crt-scanlines" id="crt-scanlines"></div>
+                <div class="fullscreen-overlay-ui" id="fullscreen-ui">
+                  <span>Modo Tela Cheia • Pressione <b>ESC</b> ou clique no botão para sair</span>
+                  <button class="win-button" id="btn-exit-fullscreen">Sair da Tela Cheia</button>
+                </div>
+              </div>
+              <div class="crt-bottom-bar">
+                <div class="crt-controls-deco">
+                  <span class="deco-btn"></span>
+                  <span class="deco-btn"></span>
+                  <span class="deco-btn"></span>
+                </div>
+                <div class="crt-power">
+                  <span class="power-led on" id="power-led"></span>
+                  <span class="power-label">POWER</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Action Bar under Monitor -->
+          <div class="preview-actions">
+            <button class="win-button primary-btn" id="btn-preview-fs">
+              <span class="btn-icon">🖵</span> Testar Protetor de Tela (Tela Cheia)
+            </button>
+            <button class="win-button" id="btn-pause">
+              <span class="btn-icon" id="pause-icon">⏸</span> <span id="pause-text">Pausar</span>
+            </button>
+            <button class="win-button" id="btn-copy-link">
+              <span class="btn-icon">🔗</span> Copiar Link com Frase
+            </button>
+          </div>
+        </section>
+
+        <!-- Controls Section -->
+        <section class="controls-section">
+          
+          <!-- Text & Quick Presets -->
+          <fieldset class="win-fieldset full-width">
+            <legend>Texto do Letreiro (Nome da Empresa / Frase)</legend>
+            <div class="text-input-row">
+              <input 
+                type="text" 
+                id="input-text" 
+                class="win-input text-main-input" 
+                value="MICROSOFT WINDOWS 95 • SUA EMPRESA AQUI ★ BEM-VINDO AO FUTURO!" 
+                placeholder="Digite o nome da sua empresa ou mensagem..."
+                maxlength="300"
+              >
+              <button class="win-button" id="btn-clear-text" title="Limpar texto">Limpar</button>
+            </div>
+            <div class="preset-chips">
+              <span class="chip-label">Exemplos:</span>
+              <button class="win-button chip-btn" data-text="ACME CORPORATION • INOVAÇÃO DESDE 1995 ★">🏢 Nome da Empresa</button>
+              <button class="win-button chip-btn" data-text="ABERTO 24 HORAS • PROMOÇÃO ESPECIAL HOJE! ★">🏪 Letreiro Comercial</button>
+              <button class="win-button chip-btn" data-text="Agora você já pode desligar o seu computador com segurança.">💾 Clássico Win95</button>
+              <button class="win-button chip-btn" data-text="☕ PAUSA PARA O CAFÉ • VOLTO LOGO!">☕ Aviso de Mesa</button>
+            </div>
+          </fieldset>
+
+          <div class="controls-grid">
+            <!-- Mode & Style -->
+            <fieldset class="win-fieldset">
+              <legend>Modo de Exibição</legend>
+              <div class="radio-group">
+                <label class="win-radio">
+                  <input type="radio" name="display-mode" value="led" checked>
+                  <span class="radio-mark"></span>
+                  <span><b>Painel Matriz de LED</b> (Estilo ledscroller.com)</span>
+                </label>
+                <label class="win-radio">
+                  <input type="radio" name="display-mode" value="win95">
+                  <span class="radio-mark"></span>
+                  <span><b>Letreiro Clássico Windows 95</b> (Fonte com Sombra/3D)</span>
+                </label>
+                <label class="win-radio">
+                  <input type="radio" name="display-mode" value="3d-pipes">
+                  <span class="radio-mark"></span>
+                  <span><b>Windows 95 3D</b> (Ondulação Retrô + Estrelas)</span>
+                </label>
+              </div>
+
+              <div class="sub-options" id="led-specific-options">
+                <div class="field-row">
+                  <label for="select-dot-shape">Formato do LED:</label>
+                  <select id="select-dot-shape" class="win-select">
+                    <option value="circle" selected>Redondo (Clássico)</option>
+                    <option value="square">Quadrado (Pixel Art)</option>
+                    <option value="diamond">Diamante</option>
+                  </select>
+                </div>
+                <div class="field-row">
+                  <label for="range-dot-pitch">Densidade da Matriz:</label>
+                  <input type="range" id="range-dot-pitch" class="win-range" min="4" max="14" step="1" value="7">
+                  <span class="range-val" id="val-dot-pitch">7px</span>
+                </div>
+              </div>
+
+              <div class="sub-options hidden" id="win95-specific-options">
+                <div class="field-row">
+                  <label for="select-font">Fonte:</label>
+                  <select id="select-font" class="win-select">
+                    <option value="'Arial Black', Impact, sans-serif" selected>Arial Black (Impacto)</option>
+                    <option value="'Times New Roman', Georgia, serif">Times New Roman (Clássico 95)</option>
+                    <option value="'Courier New', monospace">Courier New (Terminal)</option>
+                    <option value="'Comic Sans MS', cursive, sans-serif">Comic Sans MS (Autêntico Anos 90)</option>
+                    <option value="'Tahoma', 'MS Sans Serif', sans-serif">MS Sans Serif / Tahoma</option>
+                  </select>
+                </div>
+                <div class="field-row">
+                  <label for="select-pos-y">Posição Vertical:</label>
+                  <select id="select-pos-y" class="win-select">
+                    <option value="center" selected>Centralizado</option>
+                    <option value="bounce">Quicando (DVD / Screensaver)</option>
+                    <option value="wave">Ondulando (Senoide)</option>
+                  </select>
+                </div>
+              </div>
+            </fieldset>
+
+            <!-- Speed & Movement -->
+            <fieldset class="win-fieldset">
+              <legend>Velocidade e Movimento</legend>
+              
+              <div class="field-row">
+                <label for="range-speed">Velocidade:</label>
+                <input type="range" id="range-speed" class="win-range" min="0" max="15" step="0.5" value="4">
+                <span class="range-val" id="val-speed">4.0x</span>
+              </div>
+
+              <div class="field-row">
+                <label for="range-size">Tamanho do Texto:</label>
+                <input type="range" id="range-size" class="win-range" min="30" max="95" step="5" value="65">
+                <span class="range-val" id="val-size">65%</span>
+              </div>
+
+              <div class="field-row">
+                <label for="select-direction">Direção:</label>
+                <select id="select-direction" class="win-select">
+                  <option value="left" selected>⬅ Da Direita para a Esquerda (Padrão)</option>
+                  <option value="right">➡ Da Esquerda para a Direita</option>
+                  <option value="bounce-x">↔ Bate e Volta Horizontal</option>
+                  <option value="static">⏺ Centralizado Estático</option>
+                </select>
+              </div>
+
+              <div class="checkbox-grid">
+                <label class="win-checkbox">
+                  <input type="checkbox" id="chk-glow" checked>
+                  <span class="check-mark"></span>
+                  <span>Brilho Neon (Glow)</span>
+                </label>
+                <label class="win-checkbox">
+                  <input type="checkbox" id="chk-blink">
+                  <span class="check-mark"></span>
+                  <span>Piscar Alerta (Blink)</span>
+                </label>
+                <label class="win-checkbox">
+                  <input type="checkbox" id="chk-scanlines" checked>
+                  <span class="check-mark"></span>
+                  <span>Efeito Monitor CRT</span>
+                </label>
+                <label class="win-checkbox">
+                  <input type="checkbox" id="chk-mirror">
+                  <span class="check-mark"></span>
+                  <span>Espelhar (Modo Selfie)</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <!-- Colors & Themes -->
+            <fieldset class="win-fieldset full-width-grid">
+              <legend>Cores e Temas de LED / Fundo</legend>
+              <div class="colors-row">
+                <div class="color-picker-group">
+                  <label for="color-text">Cor do Texto / LED Acesos:</label>
+                  <div class="color-input-wrap">
+                    <input type="color" id="color-text" value="#ff2a00">
+                    <span id="hex-text">#FF2A00</span>
+                  </div>
+                </div>
+
+                <div class="color-picker-group">
+                  <label for="color-bg">Cor de Fundo:</label>
+                  <div class="color-input-wrap">
+                    <input type="color" id="color-bg" value="#080200">
+                    <span id="hex-bg">#080200</span>
+                  </div>
+                </div>
+
+                <div class="color-picker-group">
+                  <label class="win-checkbox rainbow-toggle">
+                    <input type="checkbox" id="chk-rainbow">
+                    <span class="check-mark"></span>
+                    <span>🌈 Modo RGB / Arco-Íris Dinâmico</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Color Theme Swatches -->
+              <div class="theme-presets">
+                <span class="chip-label">Temas de Cores:</span>
+                <button class="win-button theme-btn" data-fg="#ff2a00" data-bg="#0a0200" data-rainbow="false">
+                  <span class="swatch" style="background:#ff2a00"></span> LED Vermelho
+                </button>
+                <button class="win-button theme-btn" data-fg="#00ff44" data-bg="#000a02" data-rainbow="false">
+                  <span class="swatch" style="background:#00ff44"></span> Matrix Verde
+                </button>
+                <button class="win-button theme-btn" data-fg="#ffb000" data-bg="#0d0700" data-rainbow="false">
+                  <span class="swatch" style="background:#ffb000"></span> Âmbar Ônibus/Metrô
+                </button>
+                <button class="win-button theme-btn" data-fg="#00ccff" data-bg="#00060f" data-rainbow="false">
+                  <span class="swatch" style="background:#00ccff"></span> Azul Cyber
+                </button>
+                <button class="win-button theme-btn" data-fg="#ff00aa" data-bg="#0a0008" data-rainbow="false">
+                  <span class="swatch" style="background:#ff00aa"></span> Neon Rosa
+                </button>
+                <button class="win-button theme-btn" data-fg="#ffff00" data-bg="#000080" data-rainbow="false">
+                  <span class="swatch" style="background:#ffff00; border-color:#000080"></span> Clássico Win95 (Azul/Amarelo)
+                </button>
+                <button class="win-button theme-btn" data-fg="#ffffff" data-bg="#000000" data-rainbow="true">
+                  <span class="swatch rainbow-swatch"></span> RGB Gamer
+                </button>
+              </div>
+            </fieldset>
+          </div>
+        </section>
+
+        <!-- Status Bar -->
+        <footer class="status-bar">
+          <div class="status-cell" id="status-message">Pronto. Digite sua frase acima para atualizar em tempo real.</div>
+          <div class="status-cell status-mode" id="status-mode">Modo: Matriz de LED</div>
+          <div class="status-cell status-fps" id="status-fps">60 FPS</div>
+        </footer>
+      </div>
+    </main>
+
+    <!-- Windows 95 Taskbar -->
+    <footer class="taskbar">
+      <button class="start-btn" id="btn-start">
+        <span class="win-flag">❖</span> <b>Iniciar</b>
+      </button>
+      <div class="taskbar-divider"></div>
+      <button class="taskbar-task active" id="taskbar-app-btn">
+        <span>🖥️</span> Propriedades de Protetor de Tela
+      </button>
+      <div class="taskbar-tray">
+        <span class="tray-icon" title="Som / Efeitos">🔊</span>
+        <span class="tray-clock" id="tray-clock">23:47</span>
+      </div>
+    </footer>
+
+    <!-- Start Menu Popup -->
+    <div class="start-menu hidden" id="start-menu">
+      <div class="start-sidebar">
+        <span class="sidebar-text"><b>Windows</b> 95</span>
+      </div>
+      <div class="start-items">
+        <button class="start-item" id="start-fs">🖵 Iniciar Protetor de Tela (Tela Cheia)</button>
+        <button class="start-item" id="start-led">🔴 Mudar para Modo Matriz LED</button>
+        <button class="start-item" id="start-w95">💿 Mudar para Modo Clássico Win95</button>
+        <hr class="win-hr">
+        <button class="start-item" id="start-reset">🔄 Restaurar Configurações Padrão</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
