@@ -178,7 +178,7 @@
     frameCount++;
     if (now - fpsTimer >= 500) {
       const currentFps = Math.round((frameCount * 1000) / (now - fpsTimer));
-      statusFps.textContent = `${Math.min(60, currentFps)} FPS`;
+      statusFps.textContent = `${currentFps} FPS`;
       frameCount = 0;
       fpsTimer = now;
     }
@@ -201,9 +201,9 @@
     if (state.mode === 'led') {
       renderLedMatrix(isBlinkOff);
     } else if (state.mode === 'win95') {
-      renderWin95Classic(isBlinkOff, false);
+      renderWin95Classic(isBlinkOff, false, dt);
     } else if (state.mode === '3d-pipes') {
-      renderWin95Classic(isBlinkOff, true);
+      renderWin95Classic(isBlinkOff, true, dt);
     }
 
     ctx.restore();
@@ -211,7 +211,6 @@
   }
 
   function updateScroll(dt) {
-    measureCurrentText();
     const isLed = state.mode === 'led';
     const viewportW = isLed ? Math.floor(canvas.width / state.dotPitch) : canvas.width;
     // Scale speed appropriately for LED grid coordinates vs canvas pixel coordinates
@@ -387,13 +386,13 @@
   }
 
   // --- Renderer 2: Windows 95 Classic Marquee & 3D Starfield Wave ---
-  function renderWin95Classic(isBlinkOff, is3dMode) {
+  function renderWin95Classic(isBlinkOff, is3dMode, dt) {
     ctx.fillStyle = state.bgColor;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     // Draw classic Windows 95 Flying Stars background in 3D mode
     if (is3dMode) {
-      drawWin95Starfield();
+      drawWin95Starfield(dt);
     }
 
     if (isBlinkOff) return;
@@ -474,7 +473,7 @@
     }
   }
 
-  function drawWin95Starfield() {
+  function drawWin95Starfield(dt) {
     const cx = canvas.width / 2;
     const cy = canvas.height / 2;
     ctx.fillStyle = '#ffffff';
@@ -482,7 +481,7 @@
     for (let i = 0; i < stars.length; i++) {
       const s = stars[i];
       if (!state.paused) {
-        s.z -= 4 + state.speed * 0.8;
+        s.z -= (4 + state.speed * 0.8) * dt;
         if (s.z <= 10) {
           s.z = 1000;
           s.x = (Math.random() - 0.5) * 2000;
