@@ -8,6 +8,8 @@ O **Marquee Studio 95** é uma aplicação web interativa que recria a experiên
 
 🔗 **Demo ao Vivo:** [https://jonatadev.github.io/marquee-studio-95/](https://jonatadev.github.io/marquee-studio-95/)
 
+![Preview do Marquee Studio 95](./assets/preview.jpg)
+
 O projeto permite digitar o nome de uma empresa, avisos ou frases personalizadas e exibi-las em tempo real em um monitor CRT virtual ou em **Modo Protetor de Tela (Tela Cheia)**, além de exportar imagens PNG e compartilhar links com toda a configuração embutida na URL.
 
 ---
@@ -48,6 +50,8 @@ O projeto foi construído com arquitetura **Zero-Dependency (Vanilla Web)** — 
 marquee-studio-95/
 ├── .github/workflows/
 │   └── pages.yml   # Deploy automático no GitHub Pages
+├── assets/
+│   └── preview.jpg # Screenshot de pré-visualização da interface
 ├── index.html      # Interface Windows 95, monitor CRT, modal Sobre e controles
 ├── style.css       # Tema visual Win95, scanlines CRT e responsividade
 ├── script.js       # Motor Canvas 2D, Web Audio API, localStorage e URL Share
